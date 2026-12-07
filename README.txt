@@ -1,2 +1,2 @@
-JARVIS MAX 2.0
-Publish all files together on a static HTTPS host (e.g. GitHub Pages). Open the resulting URL in Safari, Share > Add to Home Screen. Local storage is device-specific; export JSON backups regularly. No API keys. External services require internet and their own login. The voice shortcut must be created separately in iOS.
+JARVIS MAX 3.0
+Перед обновлением экспортируйте JSON в версии 2.0. Замените файлы в том же репозитории и ветке main. Не меняйте адрес сайта и не удаляйте установленное приложение. Ключ хранения jarvis-max-v2 сохранён. Голос зависит от поддержки браузера; диктовка клавиатуры — запасной вариант. API не используется.
