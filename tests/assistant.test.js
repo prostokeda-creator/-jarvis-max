@@ -1,0 +1,12 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {parseReminder,ideas,validEndpoint,chat}=require('../assistant-v41.js');
+const now=new Date(2026,11,21,10,0);
+test('Russian relative command',()=>{let x=parseReminder('Напомни через 15 минут позвонить',now);assert.equal(x.title,'позвонить');assert.equal(Date.parse(x.due)-+now,900000)});
+test('Tomorrow explicit time',()=>{let x=parseReminder('Напомни завтра в 20:00 тренировка',now);let d=new Date(x.due);assert.equal(d.getDate(),22);assert.equal(d.getHours(),20);assert.equal(x.title,'тренировка')});
+test('Reject invalid date/time and missing title',()=>{for(const t of ['Напомни сегодня в 8:00 дело','Напомни 31.02 в 20:00 дело','Напомни завтра в 25:00 дело','Напомни завтра в 20:00','Напомни позвонить'])assert.ok(parseReminder(t,now).error,t)});
+test('No accidental command detection',()=>assert.equal(parseReminder('Как напомнить другу?',now),null));
+test('Ideas local and relevant',()=>assert.match(ideas('Придумай идеи для стихов'),/припев/));
+test('Only safe endpoint',()=>{assert.equal(validEndpoint('http://foo.test'),false);assert.equal(validEndpoint('https://foo.test/v1/chat/completions'),true);assert.equal(validEndpoint('https://a:b@foo.test/'),false)});
+test('Configured chat with privacy defaults',async()=>{const result=await chat({endpoint:'https://foo.test/v1/chat/completions',model:'test'},'secret',[{role:'user',text:'Привет'}],[{text:'PRIVATE'}],async(url,opt)=>{assert.equal(opt.headers.Authorization,'Bearer secret');assert.equal(opt.redirect,'error');assert.ok(!opt.body.includes('PRIVATE'));assert.match(opt.body,/Привет/);return {ok:true,json:async()=>({choices:[{message:{content:'На связи'}}]})}});assert.equal(result,'На связи')});
+test('Memory is opt-in and 429 handled',async()=>{await assert.rejects(chat({endpoint:'https://foo.test',model:'test',includeMemory:true},'secret',[],[{text:'NOTE'}],async(url,opt)=>{assert.match(opt.body,/NOTE/);return {ok:false,status:429}}),/Лимит/)});
